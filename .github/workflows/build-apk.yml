@@ -14,15 +14,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Check Android SDK
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Prepare SDK & local.properties
         run: |
-          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          ls -la "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" || true
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "sdk.dir=$SDK" > android/local.properties
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
       - name: Build Debug APK
         run: |
           cd android
-          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleDebug --no-daemon --console=plain
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: gok-smena-v22-apk
           path: android/app/build/outputs/apk/debug/*.apk
