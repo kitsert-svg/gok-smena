@@ -157,6 +157,11 @@
 
 <script>
 const SAVE_KEY='gok_v16_save', ART_KEY='gok_v12_art_pack', PORTRAIT_KEY='gok_v13_portrait_3x2', MUTE_KEY='gok_v16_mute';
+const ART_VER_KEY='gok_smena_art_ver_v1';
+const ART_SYNC_URLS={
+  manifest:'https://raw.githubusercontent.com/kitsert-svg/gok-smena/refs/heads/main/manifest.json',
+  pack:'https://raw.githubusercontent.com/kitsert-svg/gok-smena/refs/heads/main/gok-smena-art-pack-v2.json'
+};
 const PHASES=[
   {id:'minigame',label:'Смена'},
   {id:'spot',label:'Точка'},
@@ -352,6 +357,63 @@ async function saveArt(){
     try{localStorage.setItem(ART_KEY,JSON.stringify(ART));}catch{pushLog('Ошибка записи в IndexedDB и localStorage.');}
   }
 }
+
+function normalizeRemotePack(raw){
+  if(!raw||typeof raw!=='object')return {};
+  const src=raw.art||raw.textures||raw.slots||raw.data||raw;
+  if(!src||typeof src!=='object')return {};
+  const out={};
+  for(const [k,v] of Object.entries(src)){
+    if(k==='v'||k==='version'||k==='hash'||k==='meta'||k==='portrait')continue;
+    const slot=matchSlot(k)||k;
+    if(typeof v==='string'&&v.startsWith('data:image/')){
+      out[slot]=v;
+    }else if(v&&typeof v==='object'){
+      const img=v.dataUrl||v.url||v.image||v.src||v.base64||'';
+      if(typeof img==='string'&&img.startsWith('data:image/'))out[slot]=img;
+    }
+  }
+  return out;
+}
+
+async function syncArtPackFromGit(force=false){
+  try{
+    const bust=`t=${Date.now()}`;
+    const mRes=await fetch(`${ART_SYNC_URLS.manifest}?${bust}`,{cache:'no-store'});
+    if(!mRes.ok)throw new Error(`manifest HTTP ${mRes.status}`);
+    const manifest=await mRes.json();
+    const ver=String(manifest?.version||manifest?.hash||manifest?.updatedAt||'v2').trim();
+    const localVer=localStorage.getItem(ART_VER_KEY)||'';
+    const hasArt=Object.keys(ART).length>0;
+    if(!force&&hasArt&&ver&&ver===localVer)return;
+
+    const packUrl=manifest?.packUrl
+      ? new URL(manifest.packUrl,ART_SYNC_URLS.manifest).toString()
+      : ART_SYNC_URLS.pack;
+    const pRes=await fetch(`${packUrl}?${bust}`,{cache:'no-store'});
+    if(!pRes.ok)throw new Error(`pack HTTP ${pRes.status}`);
+    const packJson=await pRes.json();
+    const parsed=normalizeRemotePack(packJson);
+    const keys=Object.keys(parsed);
+    if(!keys.length)return;
+
+    ART={...ART,...parsed};
+    await saveArt();
+
+    const pData=packJson?.portrait||(typeof manifest?.portrait==='string'?manifest.portrait:null);
+    if(typeof pData==='string'&&pData.startsWith('data:image/')){
+      await idbSet('portrait',pData);
+      portraitImg.onload=drawPortrait;
+      portraitImg.src=pData;
+    }
+    if(ver)localStorage.setItem(ART_VER_KEY,ver);
+    pushLog(`Автосинк арта: загружено ${keys.length} слотов (ver ${ver}).`);
+    render();
+  }catch(e){
+    console.warn('[ART_SYNC]',e);
+  }
+}
+
 async function initArtStorage(){
   const stored=await idbGet('pack');
   const legacy=loadArt();
@@ -374,6 +436,7 @@ async function initArtStorage(){
     try{localStorage.removeItem(PORTRAIT_KEY);}catch{}
   }
   render();
+  setTimeout(()=>syncArtPackFromGit(false),350);
 }
 
 function makeSkinDataUrl(kind){
@@ -441,7 +504,7 @@ async function assignSingle(file, forcedSlotId=null){
   if(!slotId)return;
   ART[slotId]=await readDataUrl(file);saveArt();sfx('coin');pushLog(`Слот «${slotId}» обновлён.`);render();
 }
-async function clearArt(){ART={};localStorage.removeItem(ART_KEY);await idbDel('pack');sfx('miss');pushLog('Текстуры сброшены (IndexedDB очищен).');render();}
+async function clearArt(){ART={};localStorage.removeItem(ART_KEY);localStorage.removeItem(ART_VER_KEY);await idbDel('pack');sfx('miss');pushLog('Текстуры сброшены (IndexedDB очищен).');render();}
 
 async function exportArtJson(){
   const pNow=(await idbGet('portrait'))||localStorage.getItem(PORTRAIT_KEY)||null;
@@ -459,10 +522,11 @@ async function importArtJsonFile(file){
   try{
     const txt=await file.text();
     const data=JSON.parse(txt);
-    if(data&&data.art&&typeof data.art==='object'){
-      ART={...ART,...data.art};saveArt();
+    const parsed=normalizeRemotePack(data);
+    if(Object.keys(parsed).length){
+      ART={...ART,...parsed};await saveArt();
       if(data.portrait){await idbSet('portrait',data.portrait);portraitImg.onload=drawPortrait;portraitImg.src=data.portrait;}
-      sfx('coin');pushLog(`Импортировано слотов арта: ${Object.keys(data.art).length}.`);
+      sfx('coin');pushLog(`Импортировано слотов арта: ${Object.keys(parsed).length}.`);
     }else{pushLog('Неверный формат арт-JSON.');}
   }catch{sfx('miss');pushLog('Ошибка чтения арт-JSON.');}
   render();
@@ -577,10 +641,6 @@ function mannequinSvg(previewItem=null){
   const bagCol = bagItem.color || '#6c5a44';
 
   const jArt = ART[jItem.artId] || '';
-  const pArt = ART[pItem.artId] || '';
-  const bArt = ART[bItem.artId] || '';
-  const bagArt = ART[bagItem.artId] || '';
-
   const hasHiddenJ = !previewItem && S.packed.under_jacket.length>0;
   const hasHiddenP = !previewItem && S.packed.pocket.length>0;
   const hasHiddenB = !previewItem && S.packed.in_boot.length>0;
@@ -830,7 +890,6 @@ function drawMini(){
   ctx.restore();
 }
 
-
 let valveGame={active:false,needle:50,targetMin:38,targetMax:68,holdSec:0,needSec:4.5,time:12,rafId:null,msg:'Удерживай стрелку в зелёной зоне'};
 function startValve(){
   if(valveGame.rafId)cancelAnimationFrame(valveGame.rafId);
@@ -868,7 +927,6 @@ function nudgeValve(delta){
   valveGame.needle=Math.max(0,Math.min(100,valveGame.needle+delta));
   sfx('click');
 }
-
 
 let pressureGame={active:false,psi:45,targetMin:55,targetMax:78,hold:0,need:4.0,time:12,rafId:null,msg:'Держи стрелку манометра в зелёной зоне'};
 function startPressure(){
@@ -938,12 +996,6 @@ function packItem(uid,zone){
 function unpackItem(zone,idx){
   const arr=S.packed[zone];if(!arr||!arr[idx])return;
   const [it]=arr.splice(idx,1);S.spotLoot.push(it);selectedUid=it.uid;sfx('pack');pushLog(`Снял «${it.name}».`);saveState();render();
-}
-function moveBetweenPacked(fromZ,idx,toZ){
-  const arr=S.packed[fromZ];if(!arr||!arr[idx])return;
-  if(toZ==='bag_top'&&S.packed.bag_top.length>=3)return;
-  if(toZ==='bag_bottom'&&S.packed.bag_bottom.length>=3)return;
-  const [it]=arr.splice(idx,1);S.packed[toZ].push(it);sfx('pack');saveState();render();
 }
 function togglePersonalCover(id){
   if(!S.ownedGear.includes(id))return;
@@ -1043,7 +1095,7 @@ function render(){
   if(S.screen==='art'){
     const count=ART_SLOTS.filter(s=>!!ART[s.id]).length;
     app.innerHTML=`<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>2D-текстуры (${count}/${ART_SLOTS.length})</b><button onclick="S.screen='game';sfx('click');render()">В игру</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>2D-текстуры (${count}/${ART_SLOTS.length})</b><div style="display:flex;gap:4px"><button class="warn" onclick="syncArtPackFromGit(true)">Синк Git</button><button onclick="S.screen='game';sfx('click');render()">В игру</button></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:4px">
         <label class="pill" style="cursor:pointer">Пак 2D<input type="file" accept="image/*" multiple webkitdirectory directory style="display:none" onchange="importAssetPack(this.files)"></label>
         <label class="pill" style="cursor:pointer">Файлы<input type="file" accept="image/*" multiple style="display:none" onchange="importAssetPack(this.files)"></label>
@@ -1056,7 +1108,7 @@ function render(){
         <select id="slotSelect" style="flex:1">${ART_SLOTS.map(s=>`<option value="${s.id}">${s.label} (${s.id})</option>`).join('')}</select>
         <label class="pill" style="cursor:pointer">В слот<input type="file" accept="image/*" style="display:none" onchange="assignSingle(this.files[0])"></label>
       </div>
-      <div style="font-size:9px;color:var(--muted)">Хранилище: IndexedDB (лимит большой, без 5 МБ-стены). Клик по карточке — загрузка слота.</div>
+      <div style="font-size:9px;color:var(--muted)">Хранилище: IndexedDB (gok_smena_idb / art). Автосинк подтягивает пак с GitHub.</div>
       <div class="art-grid">${ART_SLOTS.map(s=>`<label class="art-slot"><img src="${artUrl(s.id)}"><b>${s.label}</b><span style="color:${ART[s.id]?'#8ce0ad':'#a49e93'}">${ART[s.id]?'свой':'заглушка'}</span><input type="file" accept="image/*" style="display:none" onchange="assignSingle(this.files[0],'${s.id}')"></label>`).join('')}</div>
     </div>`;
     return;
