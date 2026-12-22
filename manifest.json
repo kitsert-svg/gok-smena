@@ -1,0 +1,309 @@
+{
+  "v": 20,
+  "items": {
+    "bag": {
+      "file": "bag.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "wire": {
+      "file": "wire.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "rag": {
+      "file": "rag.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "mercury": {
+      "file": "mercury.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "nugget": {
+      "file": "nugget.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "bills": {
+      "file": "bills.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "module": {
+      "file": "module.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "thermos": {
+      "file": "thermos.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "folder": {
+      "file": "folder.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "jacket_1": {
+      "file": "jacket_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "pants_1": {
+      "file": "pants_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "jacket_2": {
+      "file": "jacket_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "jacket_3": {
+      "file": "jacket_3.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "pants_2": {
+      "file": "pants_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "pants_3": {
+      "file": "pants_3.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "boots_1": {
+      "file": "boots_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "boots_2": {
+      "file": "boots_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "boots_3": {
+      "file": "boots_3.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "bag_1": {
+      "file": "bag_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "bag_2": {
+      "file": "bag_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "bag_3": {
+      "file": "bag_3.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "icon"
+    },
+    "bg": {
+      "file": "bg_1280x720.png",
+      "size": [
+        1280,
+        720
+      ],
+      "type": "background"
+    }
+  },
+  "atlas": {
+    "bag": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "wire": {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "rag": {
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "mercury": {
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "nugget": {
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "bills": {
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "module": {
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "thermos": {
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "folder": {
+      "x": 0,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "jacket_1": {
+      "x": 256,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "pants_1": {
+      "x": 512,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "jacket_2": {
+      "x": 768,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "jacket_3": {
+      "x": 0,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "pants_2": {
+      "x": 256,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "pants_3": {
+      "x": 512,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "boots_1": {
+      "x": 768,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "boots_2": {
+      "x": 0,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "boots_3": {
+      "x": 256,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "bag_1": {
+      "x": 512,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "bag_2": {
+      "x": 768,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "bag_3": {
+      "x": 0,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    }
+  }
+}
